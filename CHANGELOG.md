@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows Keep a Changelog, and the project uses semantic versioning.
+
+## [0.1.0] - 2026-12-02
+
+### Added
+
+- Deterministic RAG service over a 10-document synthetic enterprise policy corpus.
+- Section-aware markdown chunking with overlapping word windows.
+- Dependency-free BM25 index with IDF-weighted query coverage.
+- Refusal gate that returns no citations when coverage is below the threshold.
+- Extractive answerer with inline chunk citations and earliest-near-best sentence selection.
+- Optional OpenAI-compatible LLM mode with strict JSON output, citation validation, and deterministic fallback.
+- FastAPI endpoints for health, documents, query, and the latest evaluation results.
+- 15-case golden evaluation set covering answerable and unanswerable questions.
+- Evaluation runner with pass rate, retrieval hit rate, citation precision, fact coverage, refusal accuracy, and latency percentiles.
+- 14 tests, including mocked LLM guardrail tests.
+- Dockerfile, docker-compose, Makefile, and GitHub Actions CI.
+- Architecture, design decisions, limitations, roadmap, and a case study in the README and `docs/`.
+
+### Results
+
+- 15/15 golden cases pass.
+- 100% retrieval hit rate, citation precision, fact coverage, and refusal accuracy.
+- p95 retrieval latency 0.46 ms; mean 0.28 ms.
+
+### Notes
+
+- The corpus is synthetic. Results do not claim production accuracy on arbitrary enterprise documents.
+- The evaluation set is small and exists to catch regressions, not to win a benchmark.
