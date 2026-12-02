@@ -3,6 +3,7 @@
 Enterprise policy RAG that cites every answer, refuses when evidence is weak, and proves quality with a 15-case golden eval suite in CI.
 
 [![ci](https://github.com/dhruv-aswani/enterprise-rag-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/dhruv-aswani/enterprise-rag-copilot/actions/workflows/ci.yml)
+![release](https://img.shields.io/github/v/release/dhruv-aswani/enterprise-rag-copilot)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
@@ -202,6 +203,7 @@ evals/
 scripts/run_eval.py
 tests/             14 tests, including mocked LLM guardrails
 docs/CASE_STUDY.md
+CHANGELOG.md
 ```
 
 ## Tests
