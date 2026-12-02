@@ -24,8 +24,8 @@ Latest local run on 2026-12-02 (`python scripts/run_eval.py`):
 | Citation precision | 100.0% |
 | Expected-fact coverage | 100.0% |
 | Refusal accuracy | 100.0% |
-| p95 retrieval latency | 0.60 ms |
-| Mean retrieval latency | 0.33 ms |
+| p95 retrieval latency | 0.46 ms |
+| Mean retrieval latency | 0.28 ms |
 
 These numbers describe a small synthetic corpus and a deterministic extractive answerer. They are not a claim about production accuracy on arbitrary enterprise documents. The eval exists to catch regressions, not to win a benchmark.
 

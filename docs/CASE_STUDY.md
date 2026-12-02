@@ -82,7 +82,7 @@ These two failures are the most useful part of the project. Both were invisible 
 | Citation precision | 100.0% |
 | Expected-fact coverage | 100.0% |
 | Refusal accuracy | 100.0% |
-| p95 retrieval latency | 0.60 ms |
+| p95 retrieval latency | 0.46 ms |
 
 The latency number is in-process BM25 over a tiny corpus. It is useful as a regression baseline, not as a production capacity claim.
 
