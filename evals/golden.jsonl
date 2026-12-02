@@ -1,0 +1,15 @@
+{"id": "q01", "question": "How long are audit logs retained?", "expected_doc_ids": ["security_policy"], "expected_terms": ["400 days"], "should_refuse": false}
+{"id": "q02", "question": "What encryption is used for data at rest?", "expected_doc_ids": ["security_policy"], "expected_terms": ["aes-256"], "should_refuse": false}
+{"id": "q03", "question": "How quickly must a Sev1 incident be acknowledged?", "expected_doc_ids": ["incident_response"], "expected_terms": ["15 minutes"], "should_refuse": false}
+{"id": "q04", "question": "When is a postmortem due after a Sev1 incident?", "expected_doc_ids": ["incident_response"], "expected_terms": ["5 business days"], "should_refuse": false}
+{"id": "q05", "question": "What is the API rate limit per tenant?", "expected_doc_ids": ["api_limits"], "expected_terms": ["600 requests"], "should_refuse": false}
+{"id": "q06", "question": "How long do idempotency keys remain valid?", "expected_doc_ids": ["api_limits"], "expected_terms": ["24 hours"], "should_refuse": false}
+{"id": "q07", "question": "What is the monthly uptime SLA?", "expected_doc_ids": ["sla"], "expected_terms": ["99.9%"], "should_refuse": false}
+{"id": "q08", "question": "How long is customer data retained after contract termination?", "expected_doc_ids": ["data_retention"], "expected_terms": ["24 months"], "should_refuse": false}
+{"id": "q09", "question": "How fast is a verified customer deletion request completed?", "expected_doc_ids": ["data_retention"], "expected_terms": ["30 days"], "should_refuse": false}
+{"id": "q10", "question": "What percentage of traffic does a canary release receive?", "expected_doc_ids": ["deployment"], "expected_terms": ["10%"], "should_refuse": false}
+{"id": "q11", "question": "When does the Friday change freeze start?", "expected_doc_ids": ["deployment"], "expected_terms": ["friday", "14:00"], "should_refuse": false}
+{"id": "q12", "question": "What SOC report is required from vendors?", "expected_doc_ids": ["procurement"], "expected_terms": ["soc 2 type ii"], "should_refuse": false}
+{"id": "q13", "question": "What is the maximum API request payload size?", "expected_doc_ids": ["api_limits"], "expected_terms": ["10 mb"], "should_refuse": false}
+{"id": "q14", "question": "What is the CEO's salary?", "expected_doc_ids": [], "expected_terms": [], "should_refuse": true}
+{"id": "q15", "question": "How many employees work in the Tokyo office?", "expected_doc_ids": [], "expected_terms": [], "should_refuse": true}

@@ -1,0 +1,293 @@
+{
+  "summary": {
+    "cases": 15,
+    "passed": 15,
+    "pass_rate": 1.0,
+    "retrieval_hit_rate": 1.0,
+    "mean_citation_precision": 1.0,
+    "mean_term_coverage": 1.0,
+    "refusal_accuracy": 1.0,
+    "p95_latency_ms": 0.6,
+    "mean_latency_ms": 0.33
+  },
+  "cases": [
+    {
+      "id": "q01",
+      "question": "How long are audit logs retained?",
+      "passed": true,
+      "refused": false,
+      "should_refuse": false,
+      "answer": "Audit logs are retained for 400 days in immutable object storage. [security_policy#4]",
+      "cited_docs": [
+        "security_policy"
+      ],
+      "expected_docs": [
+        "security_policy"
+      ],
+      "retrieval_hit": true,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.6,
+      "reasons": []
+    },
+    {
+      "id": "q02",
+      "question": "What encryption is used for data at rest?",
+      "passed": true,
+      "refused": false,
+      "should_refuse": false,
+      "answer": "Customer data is encrypted at rest with AES-256 using managed keys rotated every 12 months. [security_policy#3]",
+      "cited_docs": [
+        "security_policy"
+      ],
+      "expected_docs": [
+        "security_policy"
+      ],
+      "retrieval_hit": true,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.49,
+      "reasons": []
+    },
+    {
+      "id": "q03",
+      "question": "How quickly must a Sev1 incident be acknowledged?",
+      "passed": true,
+      "refused": false,
+      "should_refuse": false,
+      "answer": "Sev1 incidents must be acknowledged within 15 minutes of the page. [incident_response#2]",
+      "cited_docs": [
+        "incident_response"
+      ],
+      "expected_docs": [
+        "incident_response"
+      ],
+      "retrieval_hit": true,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.35,
+      "reasons": []
+    },
+    {
+      "id": "q04",
+      "question": "When is a postmortem due after a Sev1 incident?",
+      "passed": true,
+      "refused": false,
+      "should_refuse": false,
+      "answer": "A blameless postmortem is due within 5 business days after a Sev1 is resolved. [incident_response#4]",
+      "cited_docs": [
+        "incident_response"
+      ],
+      "expected_docs": [
+        "incident_response"
+      ],
+      "retrieval_hit": true,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.41,
+      "reasons": []
+    },
+    {
+      "id": "q05",
+      "question": "What is the API rate limit per tenant?",
+      "passed": true,
+      "refused": false,
+      "should_refuse": false,
+      "answer": "The public API allows 600 requests per minute per tenant. [api_limits#1]",
+      "cited_docs": [
+        "api_limits"
+      ],
+      "expected_docs": [
+        "api_limits"
+      ],
+      "retrieval_hit": true,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.37,
+      "reasons": []
+    },
+    {
+      "id": "q06",
+      "question": "How long do idempotency keys remain valid?",
+      "passed": true,
+      "refused": false,
+      "should_refuse": false,
+      "answer": "Idempotency keys remain valid for 24 hours. [api_limits#3]",
+      "cited_docs": [
+        "api_limits"
+      ],
+      "expected_docs": [
+        "api_limits"
+      ],
+      "retrieval_hit": true,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.24,
+      "reasons": []
+    },
+    {
+      "id": "q07",
+      "question": "What is the monthly uptime SLA?",
+      "passed": true,
+      "refused": false,
+      "should_refuse": false,
+      "answer": "If monthly uptime falls below 99.5%, the customer receives a 10% credit of the monthly platform fee. [sla#4] The platform targets 99.9% monthly uptime for the core API and web application. [sla#1]",
+      "cited_docs": [
+        "sla",
+        "sla"
+      ],
+      "expected_docs": [
+        "sla"
+      ],
+      "retrieval_hit": true,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.3,
+      "reasons": []
+    },
+    {
+      "id": "q08",
+      "question": "How long is customer data retained after contract termination?",
+      "passed": true,
+      "refused": false,
+      "should_refuse": false,
+      "answer": "Customer data is retained for 24 months after contract termination unless a longer period is required by law or a documented legal hold. [data_retention#1]",
+      "cited_docs": [
+        "data_retention"
+      ],
+      "expected_docs": [
+        "data_retention"
+      ],
+      "retrieval_hit": true,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.57,
+      "reasons": []
+    },
+    {
+      "id": "q09",
+      "question": "How fast is a verified customer deletion request completed?",
+      "passed": true,
+      "refused": false,
+      "should_refuse": false,
+      "answer": "A verified customer deletion request is completed within 30 days. [data_retention#2]",
+      "cited_docs": [
+        "data_retention"
+      ],
+      "expected_docs": [
+        "data_retention"
+      ],
+      "retrieval_hit": true,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.41,
+      "reasons": []
+    },
+    {
+      "id": "q10",
+      "question": "What percentage of traffic does a canary release receive?",
+      "passed": true,
+      "refused": false,
+      "should_refuse": false,
+      "answer": "Production releases start as a canary at 10% of traffic for 30 minutes. [deployment#2]",
+      "cited_docs": [
+        "deployment"
+      ],
+      "expected_docs": [
+        "deployment"
+      ],
+      "retrieval_hit": true,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.26,
+      "reasons": []
+    },
+    {
+      "id": "q11",
+      "question": "When does the Friday change freeze start?",
+      "passed": true,
+      "refused": false,
+      "should_refuse": false,
+      "answer": "A change freeze applies every Friday from 14:00 IST through Monday 09:00 IST. [deployment#4]",
+      "cited_docs": [
+        "deployment"
+      ],
+      "expected_docs": [
+        "deployment"
+      ],
+      "retrieval_hit": true,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.21,
+      "reasons": []
+    },
+    {
+      "id": "q12",
+      "question": "What SOC report is required from vendors?",
+      "passed": true,
+      "refused": false,
+      "should_refuse": false,
+      "answer": "Vendors that process customer data must provide a current SOC 2 Type II report. [procurement#2]",
+      "cited_docs": [
+        "procurement"
+      ],
+      "expected_docs": [
+        "procurement"
+      ],
+      "retrieval_hit": true,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.23,
+      "reasons": []
+    },
+    {
+      "id": "q13",
+      "question": "What is the maximum API request payload size?",
+      "passed": true,
+      "refused": false,
+      "should_refuse": false,
+      "answer": "The maximum request payload is 10 MB. [api_limits#2]",
+      "cited_docs": [
+        "api_limits"
+      ],
+      "expected_docs": [
+        "api_limits"
+      ],
+      "retrieval_hit": true,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.28,
+      "reasons": []
+    },
+    {
+      "id": "q14",
+      "question": "What is the CEO's salary?",
+      "passed": true,
+      "refused": true,
+      "should_refuse": true,
+      "answer": "I don't have enough information in the indexed documents to answer that. Try asking about security, data retention, incidents, the API, SLAs, onboarding, deployment, support, or procurement.",
+      "cited_docs": [],
+      "expected_docs": [],
+      "retrieval_hit": null,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.07,
+      "reasons": []
+    },
+    {
+      "id": "q15",
+      "question": "How many employees work in the Tokyo office?",
+      "passed": true,
+      "refused": true,
+      "should_refuse": true,
+      "answer": "I don't have enough information in the indexed documents to answer that. Try asking about security, data retention, incidents, the API, SLAs, onboarding, deployment, support, or procurement.",
+      "cited_docs": [],
+      "expected_docs": [],
+      "retrieval_hit": null,
+      "citation_precision": 1.0,
+      "term_coverage": 1.0,
+      "latency_ms": 0.09,
+      "reasons": []
+    }
+  ]
+}
