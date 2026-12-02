@@ -1,6 +1,6 @@
 # Enterprise RAG Copilot
 
-Citation-first retrieval over enterprise policy documents, with a golden evaluation suite that runs in CI.
+Enterprise policy RAG that cites every answer, refuses when evidence is weak, and proves quality with a 15-case golden eval suite in CI.
 
 [![ci](https://github.com/dhruv-aswani/enterprise-rag-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/dhruv-aswani/enterprise-rag-copilot/actions/workflows/ci.yml)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
