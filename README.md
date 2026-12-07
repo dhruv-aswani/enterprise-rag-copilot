@@ -103,6 +103,8 @@ curl -s http://localhost:8000/query \
 
 The `retrieved` array is trimmed here for readability. The API returns the full citation object for every retrieved chunk.
 
+Prefer a guided walkthrough? See [`docs/DEMO.md`](docs/DEMO.md) for a 30-second terminal transcript covering health, a grounded answer, a refusal, and the eval.
+
 Unanswerable questions are refused with no citations:
 
 ```json
@@ -201,8 +203,9 @@ evals/
   golden.jsonl     15 labelled cases
   results/         latest JSON and markdown reports
 scripts/run_eval.py
-tests/             14 tests, including mocked LLM guardrails
+tests/             17 tests, including mocked LLM guardrails
 docs/CASE_STUDY.md
+docs/DEMO.md      terminal walkthrough
 CHANGELOG.md
 ```
 
@@ -213,7 +216,7 @@ pytest --cov=app --cov-report=term-missing
 ruff check .
 ```
 
-Coverage is 89% after the guardrail tests. The untested path is a live provider call, which is intentionally excluded from CI.
+Coverage is 90% after the guardrail tests. The untested path is a live provider call, which is intentionally excluded from CI.
 
 ## Limitations
 

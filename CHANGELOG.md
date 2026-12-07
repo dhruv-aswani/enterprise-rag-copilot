@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. The format follows Keep a Changelog, and the project uses semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- Terminal walkthrough in `docs/DEMO.md` covering health, a grounded answer, a refusal, blank-question validation, and the eval.
+
+### Fixed
+
+- `retrieved` now returns every ranked candidate, not only the chunks used in the answer. This restores the retrieval-versus-generation debugging signal described in `docs/CASE_STUDY.md`.
+- Blank or whitespace-only questions are rejected with HTTP 422, and surrounding whitespace is trimmed from valid questions.
+
+### Tests
+
+- Added regression tests for the full `retrieved` list, whitespace-only rejection, and question trimming. 17 tests pass at 90% coverage.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added
