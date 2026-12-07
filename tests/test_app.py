@@ -79,6 +79,21 @@ def test_api_rejects_empty_question(client: TestClient) -> None:
     assert response.status_code == 422
 
 
+def test_api_rejects_whitespace_only_question(client: TestClient) -> None:
+    response = client.post("/query", json={"question": "   "})
+    assert response.status_code == 422
+
+
+def test_api_trims_question_whitespace(client: TestClient) -> None:
+    response = client.post(
+        "/query", json={"question": "  How long are audit logs retained?  "}
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["refused"] is False
+    assert "400 days" in body["answer"]
+
+
 def test_api_lists_documents(client: TestClient) -> None:
     response = client.get("/documents")
     assert response.status_code == 200
