@@ -73,7 +73,7 @@ class RAGEngine:
                     answer=answer,
                     refused=refused,
                     citations=[] if refused else citation_hits,
-                    hits=[] if refused else citation_hits,
+                    hits=[] if refused else hits,
                     started=started,
                 )
 
@@ -82,7 +82,7 @@ class RAGEngine:
             answer=answer,
             refused=False,
             citations=used_hits,
-            hits=used_hits,
+            hits=hits,
             started=started,
         )
 

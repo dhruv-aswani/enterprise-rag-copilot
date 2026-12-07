@@ -36,6 +36,18 @@ def test_answer_is_grounded_and_cited(engine: RAGEngine) -> None:
     assert f"[{result['citations'][0]['chunk_id']}]" in result["answer"]
 
 
+def test_retrieved_lists_all_ranked_candidates(engine: RAGEngine) -> None:
+    result = engine.query("How long are audit logs retained?", top_k=4)
+    retrieved_ids = [citation["chunk_id"] for citation in result["retrieved"]]
+    citation_ids = [citation["chunk_id"] for citation in result["citations"]]
+    scores = [citation["score"] for citation in result["retrieved"]]
+
+    assert len(retrieved_ids) > len(citation_ids)
+    assert set(citation_ids) <= set(retrieved_ids)
+    assert retrieved_ids[0] == "security_policy#4"
+    assert scores == sorted(scores, reverse=True)
+
+
 def test_unanswerable_question_is_refused(engine: RAGEngine) -> None:
     result = engine.query("What is the CEO's salary?")
     assert result["refused"] is True
