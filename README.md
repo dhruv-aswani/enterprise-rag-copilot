@@ -13,6 +13,10 @@ This project treats those as first-class requirements. It ships a deterministic,
 
 > This is an independent portfolio project built on a synthetic corpus for a fictional company. It is not EY client work and contains no client data.
 
+**Terminal demo:** a cited answer, a refusal when the evidence is weak, and the golden eval.
+
+![Terminal demo: a cited answer, a refusal, and a passing golden eval](docs/demo.gif)
+
 ## Results
 
 Latest local run on 2026-12-02 (`python scripts/run_eval.py`):
@@ -206,6 +210,7 @@ scripts/run_eval.py
 tests/             17 tests, including mocked LLM guardrails
 docs/CASE_STUDY.md
 docs/DEMO.md      terminal walkthrough
+docs/demo.gif     recorded terminal demo
 CHANGELOG.md
 ```
 

@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows Keep
 ### Added
 
 - Terminal walkthrough in `docs/DEMO.md` covering health, a grounded answer, a refusal, blank-question validation, and the eval.
+- 30-second terminal demo GIF in `docs/demo.gif`, embedded in the README.
 
 ### Fixed
 

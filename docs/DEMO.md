@@ -1,6 +1,6 @@
 # Terminal Demo
 
-A 30-second walkthrough of the default extractive mode. No API key or model call is required.
+A short walkthrough of the default extractive mode. No API key or model call is required.
 
 Start the service:
 
@@ -77,3 +77,19 @@ Pass rate 100.0% (15/15), p95 0.47 ms
 ```
 
 The transcript is short enough to record as a GIF later. The full API is also browsable at `http://localhost:8000/docs`.
+
+## Recording the GIF
+
+The checked-in `docs/demo.gif` was recorded from this walkthrough with asciinema and rendered with agg:
+
+```bash
+asciinema rec --headless --window-size 112x15 \
+  --command "bash scripts/record_demo.sh" demo.cast
+
+agg --theme github-dark --font-family "JetBrains Mono" \
+  --font-size 19 --line-height 1.45 --speed 1.2 \
+  --cols 112 --rows 15 demo.cast docs/demo.gif
+```
+
+The terminal frame, title bar, and window chrome were composited with Pillow. The corpus, answers, and eval output are unchanged; only the presentation is staged.
+
