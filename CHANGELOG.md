@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows Keep
 
 ### Added
 
+- Offline refusal study comparing five coverage thresholds on 13 answerable questions and six unsupported probes. See [the study](docs/REFUSAL_STUDY.md).
+
 - Terminal walkthrough in `docs/DEMO.md` covering health, a grounded answer, a refusal, blank-question validation, and the eval.
 - 30-second terminal demo GIF in `docs/demo.gif`, embedded in the README.
 

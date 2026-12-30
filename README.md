@@ -1,50 +1,32 @@
 # Enterprise RAG Copilot
 
-Enterprise policy RAG that cites every answer, refuses when evidence is weak, and proves quality with a 15-case golden eval suite in CI.
+A FastAPI service that searches ten fictional company policies, cites the passages it uses and can decline questions with weak evidence.
 
 [![ci](https://github.com/dhruv-aswani/enterprise-rag-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/dhruv-aswani/enterprise-rag-copilot/actions/workflows/ci.yml)
 ![release](https://img.shields.io/github/v/release/dhruv-aswani/enterprise-rag-copilot)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-Most RAG demos stop at "the model answered." Enterprise buyers ask harder questions: Does it cite the source? Does it refuse when the answer is not in the corpus? Did last week's prompt change make anything worse? How fast is retrieval?
+[Quickstart](#quickstart) · [API walkthrough](docs/DEMO.md) · [Architecture](#architecture) · [Refusal study](docs/REFUSAL_STUDY.md)
 
-This project treats those as first-class requirements. It ships a deterministic, zero-API-key RAG service, a 15-case golden evaluation set, citation validation, a refusal path, tests, Docker, and CI.
+## When should a policy search service decline to answer?
 
-> This is an independent portfolio project built on a synthetic corpus for a fictional company. It is not EY client work and contains no client data.
+Ask who can delete audit logs and the service returns the retention period. The passage is relevant, yet the policy never specifies deletion rights. The original 15 regression cases passed without detecting this failure.
 
-**Terminal demo:** a cited answer, a refusal when the evidence is weak, and the golden eval.
+I tested five coverage thresholds using six additional unsupported questions. Raising the threshold from 0.45 to 0.75 prevented three unsupported answers but lost eight previously correct ones. I kept the default and documented the [trade-off and reproduction steps](docs/REFUSAL_STUDY.md).
+
+The default configuration runs offline against ten synthetic policies. No API key or client data is required.
 
 ![Terminal demo: a cited answer, a refusal, and a passing golden eval](docs/demo.gif)
 
-## Results
+## Evaluation at a glance
 
-Latest local run on 2026-12-02 (`python scripts/run_eval.py`):
+| Test set | Default (0.45) | Stricter (0.75) |
+| --- | ---: | ---: |
+| Answerable cases passing | 13/13 | 5/13 |
+| Additional unsupported questions declined | 3/6 | 6/6 |
 
-| Metric | Result |
-| --- | --- |
-| Golden cases | 15 (13 answerable, 2 unanswerable) |
-| Pass rate | 100.0% (15/15) |
-| Retrieval hit rate | 100.0% |
-| Citation precision | 100.0% |
-| Expected-fact coverage | 100.0% |
-| Refusal accuracy | 100.0% |
-| p95 retrieval latency | 0.46 ms |
-| Mean retrieval latency | 0.28 ms |
-
-These numbers describe a small synthetic corpus and a deterministic extractive answerer. They are not a claim about production accuracy on arbitrary enterprise documents. The eval exists to catch regressions, not to win a benchmark.
-
-## What it does
-
-- Ingests 10 markdown policy documents from `data/corpus/`.
-- Splits them by heading, then into overlapping word windows.
-- Ranks chunks with a dependency-free BM25 index.
-- Refuses when IDF-weighted query coverage is below a threshold, instead of guessing.
-- Returns an extractive answer with inline chunk citations by default.
-- Optionally calls any OpenAI-compatible chat endpoint and validates every returned citation against the retrieved chunks.
-- Falls back to the extractive answerer if the LLM returns invalid JSON, an unknown citation, or no citation.
-- Exposes the answer, citations, retrieved chunks, refusal flag, mode, and latency through FastAPI.
-- Runs 15 golden cases in CI and fails the build below 85% pass rate.
+The original [regression suite](evals/golden.jsonl) also includes two unrelated questions, both declined at the default threshold. The six additional probes test questions with policy vocabulary. These small samples measure behavior on this corpus only.
 
 ## Architecture
 
@@ -59,12 +41,12 @@ flowchart LR
     D -- yes --> G[Optional LLM answerer]
     G --> H{JSON and citations valid?}
     H -- no --> F
-    H -- yes --> I[Grounded answer]
+    H -- yes --> I[Cited answer]
     F --> I
     I --> J[FastAPI response]
 ```
 
-The refusal gate runs before generation. A model cannot hallucinate its way past a question the retriever did not support.
+The refusal gate runs before generation. A query below the cutoff never reaches the model. A query above it can still ask for a fact missing from the retrieved passage.
 
 ## Quickstart
 
@@ -109,7 +91,7 @@ The `retrieved` array is trimmed here for readability. The API returns the full 
 
 Prefer a guided walkthrough? See [`docs/DEMO.md`](docs/DEMO.md) for a 30-second terminal transcript covering health, a grounded answer, a refusal, and the eval.
 
-Unanswerable questions are refused with no citations:
+When the service declines a question, it returns no citations.
 
 ```json
 {
@@ -165,7 +147,7 @@ uvicorn app.main:app --reload
 
 The LLM is instructed to return strict JSON with `answer`, `citations`, and `refused`. The server then:
 
-- rejects citations that were not in the retrieved context,
+- drops individual citation IDs absent from the retrieved context,
 - falls back to the extractive answer if no valid citation remains,
 - preserves the retriever's refusal decision before the model is called.
 
@@ -177,79 +159,30 @@ CI does not call a live provider. The guardrail path is covered with mocked resp
 | --- | --- | --- |
 | `GET` | `/health` | Mode, document count, chunk count, version |
 | `GET` | `/documents` | Indexed documents and chunk counts |
-| `POST` | `/query` | Grounded answer with citations |
+| `POST` | `/query` | Answer, citations, ranked passages and refusal status |
 | `GET` | `/evals/latest` | Last eval run, if present |
 
 ## Design decisions
 
-**Refusal is a feature, not an error.** The retriever computes IDF-weighted coverage over the query terms. If the best chunk does not cover enough of the question, the service refuses before any generation. This is cheap, explainable, and catches out-of-corpus questions that BM25 would otherwise answer with a weak hit.
+- **BM25 for a small corpus.** Lexical retrieval makes every match inspectable and keeps the baseline reproducible offline. It can miss paraphrases.
+- **Separate retrieved passages from citations.** The API exposes both lists so a reviewer can distinguish a retrieval miss from a poor sentence choice. [See the rate-limit example](docs/CASE_STUDY.md).
+- **Check citation IDs against retrieved passages.** Matching an ID establishes source identity. Whether the passage supports the answer requires separate evaluation.
 
-**Citations are validated, not trusted.** In LLM mode, a citation must match a chunk id that was actually retrieved. An answer with an invented source is discarded and replaced by the extractive path.
-
-**BM25 before vectors.** The corpus is small and lexical. BM25 is deterministic, has no infrastructure cost, and makes retrieval failures easy to inspect. Adding embeddings without an eval set would make the system harder to debug, not better. Hybrid retrieval is the next step, behind the same eval.
-
-**The extractive mode is the baseline.** It is not a fallback bolted on for demos. It gives the project a reproducible floor: every LLM change can be compared against a system that cannot hallucinate facts, only cite the wrong sentence.
-
-**Sentence selection prefers the earliest near-best sentence.** Direct answers usually appear before supporting detail. The first version picked the highest-scoring sentence and returned "Rate limits are enforced per tenant" instead of "600 requests per minute." The eval caught it. See `docs/CASE_STUDY.md`.
-
-## Project layout
-
-```text
-app/
-  config.py        environment settings
-  ingest.py        markdown parsing and chunking
-  retrieval.py     BM25 index and coverage signal
-  engine.py        refusal, extractive answers, LLM guardrails
-  main.py          FastAPI routes
-  schemas.py       request and response models
-data/corpus/       10 synthetic policy documents
-evals/
-  golden.jsonl     15 labelled cases
-  results/         latest JSON and markdown reports
-scripts/run_eval.py
-tests/             17 tests, including mocked LLM guardrails
-docs/CASE_STUDY.md
-docs/DEMO.md      terminal walkthrough
-docs/demo.gif     recorded terminal demo
-CHANGELOG.md
-```
-
-## Tests
+## Verification
 
 ```bash
-pytest --cov=app --cov-report=term-missing
-ruff check .
+python -m pytest -q
+python -m ruff check .
+python scripts/run_eval.py --fail-under 0.85
+python scripts/refusal_study.py
 ```
 
-Coverage is 90% after the guardrail tests. The untested path is a live provider call, which is intentionally excluded from CI.
+[CI](.github/workflows/ci.yml) runs lint, tests and the regression suite. The threshold study is a separate diagnostic. Model calls in tests use mocked responses.
 
-## Limitations
+## Deployment limits
 
-- The corpus is synthetic and small. Results do not transfer automatically to real documents.
-- BM25 is lexical. It misses synonyms and paraphrases that embeddings would catch.
-- The extractive answerer is terse. It returns one or two cited sentences, not a synthesized paragraph.
-- The refusal threshold is tuned to this corpus. A production system would calibrate it per domain with labelled data.
-- The demo has no authentication, tenant isolation, rate limiting, or persistent index. Those are deployment concerns, not solved here.
-- Latency measures in-process retrieval only. It excludes network, LLM, and cold-start time.
-
-## Roadmap
-
-1. Hybrid retrieval: BM25 plus embeddings, fused with reciprocal rank fusion.
-2. Reranker over the top 20 candidates, measured against the same golden set.
-3. PDF and HTML ingestion with structure preservation.
-4. Postgres and pgvector for a persistent, multi-tenant index.
-5. Streaming answers with citation highlighting in a small web UI.
-6. OpenTelemetry traces for retrieval, generation, and guardrail decisions.
-7. A larger eval set with adversarial and multi-hop questions.
+The index is in memory. The API has no authentication, tenant isolation or rate limiting. Use synthetic documents for local evaluation. Optional LLM mode sends the question and retrieved text to the configured provider.
 
 ## License
 
-MIT. See `LICENSE`.
-
-## Author
-
-Dhruv Aswani
-
-- GitHub: [github.com/dhruv-aswani](https://github.com/dhruv-aswani)
-- LinkedIn: [linkedin.com/in/dhruvaswani](https://www.linkedin.com/in/dhruvaswani)
-- Email: [dhruvaswani4@gmail.com](mailto:dhruvaswani4@gmail.com)
+[MIT](LICENSE) · [Dhruv Aswani](https://github.com/dhruv-aswani)
