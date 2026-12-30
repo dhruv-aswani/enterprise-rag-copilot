@@ -1,13 +1,15 @@
 # Enterprise RAG Copilot
 
-A FastAPI service that searches ten fictional company policies, cites the passages it uses and can decline questions with weak evidence.
+Search ten synthetic company policies and inspect the evidence behind each answer. Built with FastAPI and BM25. The default service runs locally without an API key.
 
 [![ci](https://github.com/dhruv-aswani/enterprise-rag-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/dhruv-aswani/enterprise-rag-copilot/actions/workflows/ci.yml)
-![release](https://img.shields.io/github/v/release/dhruv-aswani/enterprise-rag-copilot)
+[![release](https://img.shields.io/github/v/release/dhruv-aswani/enterprise-rag-copilot)](https://github.com/dhruv-aswani/enterprise-rag-copilot/releases/latest)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
 [Quickstart](#quickstart) · [API walkthrough](docs/DEMO.md) · [Architecture](#architecture) · [Refusal study](docs/REFUSAL_STUDY.md)
+
+![Browser demo showing one cited passage among four retrieval candidates](docs/demo.png)
 
 ## When should a policy search service decline to answer?
 
@@ -15,9 +17,7 @@ Ask who can delete audit logs and the service returns the retention period. The 
 
 I tested five coverage thresholds using six additional unsupported questions. Raising the threshold from 0.45 to 0.75 prevented three unsupported answers but lost eight previously correct ones. I kept the default and documented the [trade-off and reproduction steps](docs/REFUSAL_STUDY.md).
 
-The default configuration runs offline against ten synthetic policies. No API key or client data is required.
-
-![Terminal demo: a cited answer, a refusal, and a passing golden eval](docs/demo.gif)
+[Watch the original terminal walkthrough](docs/demo.gif) · [View the evaluation report](evals/results/latest.md)
 
 ## Evaluation at a glance
 
@@ -35,15 +35,17 @@ flowchart LR
     A[Markdown corpus] --> B[Section-aware chunker]
     B --> C[BM25 index]
     Q[Question] --> C
-    C --> D{IDF coverage above threshold?}
+    C --> D{Coverage meets threshold?}
     D -- no --> E[Refusal, no citations]
     D -- yes --> F[Extractive answerer]
     D -- yes --> G[Optional LLM answerer]
-    G --> H{JSON and citations valid?}
+    G -- refuses --> E
+    G -- answers --> H{JSON and citations valid?}
     H -- no --> F
     H -- yes --> I[Cited answer]
     F --> I
     I --> J[FastAPI response]
+    E --> J
 ```
 
 The refusal gate runs before generation. A query below the cutoff never reaches the model. A query above it can still ask for a fact missing from the retrieved passage.
@@ -57,7 +59,15 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000/docs for the interactive API.
+Open [the browser demo](http://localhost:8000/demo) or [the API docs](http://localhost:8000/docs). The demo uses the same query endpoint as the command below.
+
+| Try this example | What to inspect |
+| --- | --- |
+| Audit log retention | Compare the cited passage with the three other candidates. |
+| Weak evidence | The top passage mentions logs, but its coverage falls below 45%. The service declines to answer. |
+| Known failure | A passage about retention clears the cutoff even though the question asks about deletion rights. |
+
+Use the default extractive settings to reproduce these examples.
 
 ```bash
 curl -s http://localhost:8000/query \
@@ -65,44 +75,12 @@ curl -s http://localhost:8000/query \
   -d '{"question": "How long are audit logs retained?"}' | python3 -m json.tool
 ```
 
-```json
-{
-  "answer": "Audit logs are retained for 400 days in immutable object storage. [security_policy#4]",
-  "refused": false,
-  "citations": [
-    {
-      "doc_id": "security_policy",
-      "title": "Information Security Policy",
-      "chunk_id": "security_policy#4",
-      "heading": "Audit logging",
-      "score": 12.521,
-      "snippet": "Audit logs are retained for 400 days in immutable object storage..."
-    }
-  ],
-  "retrieved": [
-    {"chunk_id": "security_policy#4", "score": 12.521}
-  ],
-  "mode": "extractive",
-  "latency_ms": 0.4
-}
-```
+### Reading a response
 
-The `retrieved` array is trimmed here for readability. The API returns the full citation object for every retrieved chunk.
-
-Prefer a guided walkthrough? See [`docs/DEMO.md`](docs/DEMO.md) for a 30-second terminal transcript covering health, a grounded answer, a refusal, and the eval.
-
-When the service declines a question, it returns no citations.
-
-```json
-{
-  "answer": "I don't have enough information in the indexed documents to answer that...",
-  "refused": true,
-  "citations": [],
-  "retrieved": [],
-  "mode": "extractive",
-  "latency_ms": 0.1
-}
-```
+- `retrieved` lists the ranked candidates, including on refusals. Each carries a BM25 score and IDF-weighted query coverage. Coverage measures overlap, not confidence.
+- `citations` lists only passages used in the answer. Check `refused` before displaying the answer. On refusal, citations are empty even when retrieval found candidates.
+- `decision` distinguishes `no_match`, `low_coverage`, `extractive`, `model_answer`, `model_refusal` and `extractive_fallback`. The `mode` field describes the configured service mode.
+- `threshold` is the minimum coverage required before the answer step. A model can still refuse after retrieval passes.
 
 ## Evaluation
 
@@ -110,7 +88,7 @@ When the service declines a question, it returns no citations.
 python3 scripts/run_eval.py
 ```
 
-The script writes `evals/results/latest.json` and `evals/results/latest.md`, prints a per-case table, and exits non-zero below the pass threshold.
+Pass `--json` for machine-readable stdout. The script writes `evals/results/latest.json` and `evals/results/latest.md`, prints a per-case table, and exits non-zero below the pass threshold.
 
 Each case defines:
 
@@ -127,9 +105,9 @@ Each case defines:
 A case passes when all of these hold:
 
 1. The refusal decision matches `should_refuse`.
-2. A gold document appears in the citations (answerable cases).
-3. Every cited document is a gold document.
-4. Every expected fact appears in the answer.
+2. An expected document appears among the retrieved passages for each answerable case.
+3. Answerable cases cite at least one document, and every citation refers to an expected document. Refusals have no citations.
+4. Every expected term appears in the answer. These substring checks do not establish semantic correctness.
 
 The suite includes two unanswerable questions. A system that always answers scores 0% refusal accuracy. A system that always refuses fails every answerable case.
 
@@ -147,8 +125,8 @@ uvicorn app.main:app --reload
 
 The LLM is instructed to return strict JSON with `answer`, `citations`, and `refused`. The server then:
 
-- drops individual citation IDs absent from the retrieved context,
-- falls back to the extractive answer if no valid citation remains,
+- checks that every citation ID appears in the retrieved context,
+- uses the extractive fallback for malformed output, missing citations or any unknown ID,
 - preserves the retriever's refusal decision before the model is called.
 
 CI does not call a live provider. The guardrail path is covered with mocked responses in `tests/test_llm_guardrails.py`.
@@ -157,6 +135,7 @@ CI does not call a live provider. The guardrail path is covered with mocked resp
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| `GET` | `/demo` | Interactive policy search and passage inspection |
 | `GET` | `/health` | Mode, document count, chunk count, version |
 | `GET` | `/documents` | Indexed documents and chunk counts |
 | `POST` | `/query` | Answer, citations, ranked passages and refusal status |
@@ -173,7 +152,7 @@ CI does not call a live provider. The guardrail path is covered with mocked resp
 ```bash
 python -m pytest -q
 python -m ruff check .
-python scripts/run_eval.py --fail-under 0.85
+python scripts/run_eval.py --fail-under 1.0
 python scripts/refusal_study.py
 ```
 

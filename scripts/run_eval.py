@@ -29,6 +29,7 @@ def evaluate_case(engine: RAGEngine, case: dict) -> dict:
     result = engine.query(case["question"])
     answer = result["answer"].lower()
     cited_docs = [citation["doc_id"] for citation in result["citations"]]
+    retrieved_docs = [hit["doc_id"] for hit in result["retrieved"]]
     expected_docs = set(case["expected_doc_ids"])
     should_refuse = bool(case["should_refuse"])
 
@@ -36,7 +37,7 @@ def evaluate_case(engine: RAGEngine, case: dict) -> dict:
         retrieval_hit = None
         citation_precision = 1.0 if not cited_docs else 0.0
     else:
-        retrieval_hit = bool(expected_docs & set(cited_docs))
+        retrieval_hit = bool(expected_docs & set(retrieved_docs))
         citation_precision = (
             len([doc for doc in cited_docs if doc in expected_docs]) / len(cited_docs)
             if cited_docs
@@ -49,7 +50,7 @@ def evaluate_case(engine: RAGEngine, case: dict) -> dict:
     )
     refusal_correct = result["refused"] == should_refuse
 
-    passed = refusal_correct
+    passed = refusal_correct and (not should_refuse or not cited_docs)
     if not should_refuse:
         passed = passed and retrieval_hit and citation_precision == 1.0 and term_coverage == 1.0
 
@@ -57,9 +58,11 @@ def evaluate_case(engine: RAGEngine, case: dict) -> dict:
     if not refusal_correct:
         reasons.append("wrong refusal decision")
     if not should_refuse and not retrieval_hit:
-        reasons.append("gold document not cited")
+        reasons.append("gold document not retrieved")
+    if should_refuse and cited_docs:
+        reasons.append("unexpected citations on refusal")
     if not should_refuse and citation_precision < 1.0:
-        reasons.append("cited a non-gold document")
+        reasons.append("cited a non-gold document" if cited_docs else "missing citation")
     if not should_refuse and term_coverage < 1.0:
         reasons.append("expected fact missing from answer")
 
@@ -70,6 +73,7 @@ def evaluate_case(engine: RAGEngine, case: dict) -> dict:
         "refused": result["refused"],
         "should_refuse": should_refuse,
         "answer": result["answer"],
+        "retrieved_docs": retrieved_docs,
         "cited_docs": cited_docs,
         "expected_docs": sorted(expected_docs),
         "retrieval_hit": retrieval_hit,
@@ -143,22 +147,23 @@ def to_markdown(summary: dict, cases: list[dict]) -> str:
         "",
         "## Cases",
         "",
-        "| ID | Question | Result | Cited | Latency |",
-        "| --- | --- | --- | --- | --- |",
+        "| ID | Question | Result | Retrieved expected source | Cited | Latency |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for case in cases:
         status = "PASS" if case["passed"] else "FAIL"
+        hit = {True: "yes", False: "no", None: "n/a"}[case["retrieval_hit"]]
         cited = ", ".join(case["cited_docs"]) or "none"
         question = case["question"].replace("|", "\\|")
         lines.append(
-            f"| {case['id']} | {question} | {status} | {cited} | {case['latency_ms']:.2f} ms |"
+            f"| {case['id']} | {question} | {status} | {hit} | {cited} | {case['latency_ms']:.2f} ms |"
         )
     return "\n".join(lines) + "\n"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run the golden evaluation set.")
-    parser.add_argument("--fail-under", type=float, default=0.85)
+    parser.add_argument("--fail-under", type=float, default=1.0)
     parser.add_argument("--json", action="store_true", help="Print full JSON to stdout.")
     args = parser.parse_args()
 
@@ -180,7 +185,8 @@ def main() -> int:
     print(
         f"\nPass rate {summary['pass_rate']:.1%} "
         f"({summary['passed']}/{summary['cases']}), "
-        f"p95 {summary['p95_latency_ms']:.2f} ms"
+        f"p95 {summary['p95_latency_ms']:.2f} ms",
+        file=sys.stderr if args.json else sys.stdout,
     )
     return 0 if summary["pass_rate"] >= args.fail_under else 1
 

@@ -61,7 +61,8 @@ class RAGEngine:
                 answer=REFUSAL_MESSAGE,
                 refused=True,
                 citations=[],
-                hits=[],
+                hits=hits,
+                decision="low_coverage" if hits else "no_match",
                 started=started,
             )
 
@@ -73,7 +74,8 @@ class RAGEngine:
                     answer=answer,
                     refused=refused,
                     citations=[] if refused else citation_hits,
-                    hits=[] if refused else hits,
+                    hits=hits,
+                    decision="model_refusal" if refused else "model_answer",
                     started=started,
                 )
 
@@ -83,6 +85,7 @@ class RAGEngine:
             refused=False,
             citations=used_hits,
             hits=hits,
+            decision="extractive_fallback" if self.settings.llm_enabled else "extractive",
             started=started,
         )
 
@@ -93,10 +96,13 @@ class RAGEngine:
         citations: list[SearchHit],
         hits: list[SearchHit],
         started: float,
+        decision: str,
     ) -> dict:
         return {
             "answer": answer,
             "refused": refused,
+            "decision": decision,
+            "threshold": self.settings.refusal_threshold,
             "citations": [self._citation(hit) for hit in citations],
             "retrieved": [self._citation(hit) for hit in hits],
             "mode": self.mode,
@@ -113,6 +119,7 @@ class RAGEngine:
             "chunk_id": chunk.chunk_id,
             "heading": chunk.heading,
             "score": round(hit.score, 3),
+            "coverage": hit.coverage,
             "snippet": snippet,
         }
 
@@ -215,6 +222,8 @@ class RAGEngine:
             )
             response.raise_for_status()
             content = response.json()["choices"][0]["message"]["content"]
+            if not isinstance(content, str):
+                return None
             parsed = self._parse_json(content)
         except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
             return None
@@ -222,11 +231,15 @@ class RAGEngine:
         if not isinstance(parsed, dict):
             return None
 
-        refused = bool(parsed.get("refused", False))
+        refused = parsed.get("refused")
+        if not isinstance(refused, bool):
+            return None
         if refused:
             return REFUSAL_MESSAGE, [], True
 
-        answer = str(parsed.get("answer", "")).strip()
+        if not isinstance(parsed.get("answer"), str):
+            return None
+        answer = parsed["answer"].strip()
         raw_citations = parsed.get("citations", [])
         if not answer or not isinstance(raw_citations, list):
             return None
@@ -234,12 +247,14 @@ class RAGEngine:
         valid_hits: list[SearchHit] = []
         seen: set[str] = set()
         for raw in raw_citations:
-            chunk_id = str(raw).strip()
+            if not isinstance(raw, str):
+                return None
+            chunk_id = raw.strip()
             if chunk_id in seen:
                 continue
             hit = next((candidate for candidate in hits if candidate.chunk.chunk_id == chunk_id), None)
             if hit is None:
-                continue
+                return None
             valid_hits.append(hit)
             seen.add(chunk_id)
 

@@ -22,12 +22,15 @@ class Citation(BaseModel):
     chunk_id: str
     heading: str
     score: float
+    coverage: float
     snippet: str
 
 
 class QueryResponse(BaseModel):
     answer: str
     refused: bool
+    decision: str
+    threshold: float
     citations: list[Citation]
     retrieved: list[Citation]
     mode: str

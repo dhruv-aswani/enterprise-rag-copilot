@@ -86,13 +86,13 @@ sleep 2.8
 
 clear_screen
 printf "${CYAN}Golden evaluation${RESET}\n\n"
-type_cmd "python3 scripts/run_eval.py --fail-under 0.85 | tail -1"
+type_cmd "python3 scripts/run_eval.py --fail-under 1.0 | tail -1"
 printf '\n'
-python3 scripts/run_eval.py --fail-under 0.85 | tail -1
+python3 scripts/run_eval.py --fail-under 1.0 | tail -1
 sleep 2.8
 
 clear_screen
 printf '\n\n\n'
-printf "${BOLD}15/15 golden cases${RESET}  ·  ${BOLD}17 tests${RESET}  ·  ${BOLD}CI green${RESET}\n\n"
+printf "${BOLD}See evals/results/latest.md for the full report.${RESET}\n\n"
 printf "${DIM}github.com/dhruv-aswani/enterprise-rag-copilot${RESET}\n"
 sleep 8

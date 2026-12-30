@@ -2,7 +2,15 @@
 
 All notable changes to this project are documented here. The format follows Keep a Changelog, and the project uses semantic versioning.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-30
+
+### Upgrade notes
+
+- The new `/demo` page compares ranked candidates with cited passages and shows the refusal threshold. No frontend build step is required.
+- `POST /query` adds `decision`, `threshold` and per-passage `coverage`. Refusals now retain retrieval candidates. Clients should check `refused` rather than infer refusal from an empty `retrieved` list.
+- The evaluator now measures retrieval hits against ranked candidates independently of citation precision. JSON mode writes only JSON to stdout.
+- Optional model answers with mixed valid and unknown citations or malformed field types now fall back to extraction.
+- CI requires all 15 deterministic cases to pass and saves a separate refusal study in the evaluation artifact.
 
 ### Added
 
@@ -18,7 +26,7 @@ All notable changes to this project are documented here. The format follows Keep
 
 ### Tests
 
-- Added regression tests for the full `retrieved` list, whitespace-only rejection, and question trimming. 17 tests pass at 90% coverage.
+- Added regression tests for the full `retrieved` list, whitespace-only rejection, and question trimming. The suite now includes decision tracing, invalid model outputs and independent retrieval scoring.
 
 ## [0.1.0] - 2026-12-02
 

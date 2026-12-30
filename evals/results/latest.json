@@ -7,8 +7,8 @@
     "mean_citation_precision": 1.0,
     "mean_term_coverage": 1.0,
     "refusal_accuracy": 1.0,
-    "p95_latency_ms": 0.46,
-    "mean_latency_ms": 0.28
+    "p95_latency_ms": 0.56,
+    "mean_latency_ms": 0.31
   },
   "cases": [
     {
@@ -18,6 +18,12 @@
       "refused": false,
       "should_refuse": false,
       "answer": "Audit logs are retained for 400 days in immutable object storage. [security_policy#4]",
+      "retrieved_docs": [
+        "security_policy",
+        "data_retention",
+        "deployment",
+        "data_retention"
+      ],
       "cited_docs": [
         "security_policy"
       ],
@@ -27,7 +33,7 @@
       "retrieval_hit": true,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.38,
+      "latency_ms": 0.56,
       "reasons": []
     },
     {
@@ -37,6 +43,12 @@
       "refused": false,
       "should_refuse": false,
       "answer": "Customer data is encrypted at rest with AES-256 using managed keys rotated every 12 months. [security_policy#3]",
+      "retrieved_docs": [
+        "security_policy",
+        "data_retention",
+        "security_policy",
+        "security_policy"
+      ],
       "cited_docs": [
         "security_policy"
       ],
@@ -46,7 +58,7 @@
       "retrieval_hit": true,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.42,
+      "latency_ms": 0.41,
       "reasons": []
     },
     {
@@ -56,6 +68,12 @@
       "refused": false,
       "should_refuse": false,
       "answer": "Sev1 incidents must be acknowledged within 15 minutes of the page. [incident_response#2]",
+      "retrieved_docs": [
+        "incident_response",
+        "support_escalation",
+        "incident_response",
+        "incident_response"
+      ],
       "cited_docs": [
         "incident_response"
       ],
@@ -65,7 +83,7 @@
       "retrieval_hit": true,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.28,
+      "latency_ms": 0.29,
       "reasons": []
     },
     {
@@ -75,6 +93,12 @@
       "refused": false,
       "should_refuse": false,
       "answer": "A blameless postmortem is due within 5 business days after a Sev1 is resolved. [incident_response#4]",
+      "retrieved_docs": [
+        "incident_response",
+        "incident_response",
+        "support_escalation",
+        "incident_response"
+      ],
       "cited_docs": [
         "incident_response"
       ],
@@ -84,7 +108,7 @@
       "retrieval_hit": true,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.37,
+      "latency_ms": 0.38,
       "reasons": []
     },
     {
@@ -94,6 +118,12 @@
       "refused": false,
       "should_refuse": false,
       "answer": "The public API allows 600 requests per minute per tenant. [api_limits#1]",
+      "retrieved_docs": [
+        "api_limits",
+        "api_limits",
+        "travel_expense",
+        "api_limits"
+      ],
       "cited_docs": [
         "api_limits"
       ],
@@ -103,7 +133,7 @@
       "retrieval_hit": true,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.32,
+      "latency_ms": 0.33,
       "reasons": []
     },
     {
@@ -113,6 +143,12 @@
       "refused": false,
       "should_refuse": false,
       "answer": "Idempotency keys remain valid for 24 hours. [api_limits#3]",
+      "retrieved_docs": [
+        "api_limits",
+        "security_policy",
+        "travel_expense",
+        "api_limits"
+      ],
       "cited_docs": [
         "api_limits"
       ],
@@ -122,7 +158,7 @@
       "retrieval_hit": true,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.24,
+      "latency_ms": 0.21,
       "reasons": []
     },
     {
@@ -132,6 +168,12 @@
       "refused": false,
       "should_refuse": false,
       "answer": "If monthly uptime falls below 99.5%, the customer receives a 10% credit of the monthly platform fee. [sla#4] The platform targets 99.9% monthly uptime for the core API and web application. [sla#1]",
+      "retrieved_docs": [
+        "sla",
+        "sla",
+        "sla",
+        "sla"
+      ],
       "cited_docs": [
         "sla",
         "sla"
@@ -142,7 +184,7 @@
       "retrieval_hit": true,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.28,
+      "latency_ms": 0.27,
       "reasons": []
     },
     {
@@ -152,6 +194,12 @@
       "refused": false,
       "should_refuse": false,
       "answer": "Customer data is retained for 24 months after contract termination unless a longer period is required by law or a documented legal hold. [data_retention#1]",
+      "retrieved_docs": [
+        "data_retention",
+        "security_policy",
+        "data_retention",
+        "procurement"
+      ],
       "cited_docs": [
         "data_retention"
       ],
@@ -171,6 +219,12 @@
       "refused": false,
       "should_refuse": false,
       "answer": "A verified customer deletion request is completed within 30 days. [data_retention#2]",
+      "retrieved_docs": [
+        "data_retention",
+        "data_retention",
+        "support_escalation",
+        "data_retention"
+      ],
       "cited_docs": [
         "data_retention"
       ],
@@ -180,7 +234,7 @@
       "retrieval_hit": true,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.38,
+      "latency_ms": 0.56,
       "reasons": []
     },
     {
@@ -190,6 +244,12 @@
       "refused": false,
       "should_refuse": false,
       "answer": "Production releases start as a canary at 10% of traffic for 30 minutes. [deployment#2]",
+      "retrieved_docs": [
+        "deployment",
+        "deployment",
+        "deployment",
+        "security_policy"
+      ],
       "cited_docs": [
         "deployment"
       ],
@@ -199,7 +259,7 @@
       "retrieval_hit": true,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.24,
+      "latency_ms": 0.26,
       "reasons": []
     },
     {
@@ -209,6 +269,12 @@
       "refused": false,
       "should_refuse": false,
       "answer": "A change freeze applies every Friday from 14:00 IST through Monday 09:00 IST. [deployment#4]",
+      "retrieved_docs": [
+        "deployment",
+        "onboarding",
+        "deployment",
+        "sla"
+      ],
       "cited_docs": [
         "deployment"
       ],
@@ -218,7 +284,7 @@
       "retrieval_hit": true,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.2,
+      "latency_ms": 0.21,
       "reasons": []
     },
     {
@@ -228,6 +294,12 @@
       "refused": false,
       "should_refuse": false,
       "answer": "Vendors that process customer data must provide a current SOC 2 Type II report. [procurement#2]",
+      "retrieved_docs": [
+        "procurement",
+        "security_policy",
+        "travel_expense",
+        "data_retention"
+      ],
       "cited_docs": [
         "procurement"
       ],
@@ -237,7 +309,7 @@
       "retrieval_hit": true,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.22,
+      "latency_ms": 0.23,
       "reasons": []
     },
     {
@@ -247,6 +319,12 @@
       "refused": false,
       "should_refuse": false,
       "answer": "The maximum request payload is 10 MB. [api_limits#2]",
+      "retrieved_docs": [
+        "api_limits",
+        "api_limits",
+        "api_limits",
+        "api_limits"
+      ],
       "cited_docs": [
         "api_limits"
       ],
@@ -256,7 +334,7 @@
       "retrieval_hit": true,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.28,
+      "latency_ms": 0.29,
       "reasons": []
     },
     {
@@ -266,12 +344,16 @@
       "refused": true,
       "should_refuse": true,
       "answer": "I don't have enough information in the indexed documents to answer that. Try asking about security, data retention, incidents, the API, SLAs, onboarding, deployment, support, or procurement.",
+      "retrieved_docs": [
+        "sla",
+        "onboarding"
+      ],
       "cited_docs": [],
       "expected_docs": [],
       "retrieval_hit": null,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.1,
+      "latency_ms": 0.08,
       "reasons": []
     },
     {
@@ -281,12 +363,17 @@
       "refused": true,
       "should_refuse": true,
       "answer": "I don't have enough information in the indexed documents to answer that. Try asking about security, data retention, incidents, the API, SLAs, onboarding, deployment, support, or procurement.",
+      "retrieved_docs": [
+        "incident_response",
+        "security_policy",
+        "data_retention"
+      ],
       "cited_docs": [],
       "expected_docs": [],
       "retrieval_hit": null,
       "citation_precision": 1.0,
       "term_coverage": 1.0,
-      "latency_ms": 0.09,
+      "latency_ms": 0.1,
       "reasons": []
     }
   ]

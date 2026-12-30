@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy search · Enterprise RAG Copilot</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f3;color:#162e32;font:16px/1.5 system-ui,sans-serif}
+main,header{max-width:1100px;padding:0 5%;margin:auto}
+header,nav,.row,form{display:flex;align-items:center;gap:14px}
+header{justify-content:space-between;padding-block:20px;border-bottom:1px solid #ced8d4}
+header strong{letter-spacing:-.5px}
+svg{vertical-align:middle;margin-right:9px}
+a{color:#06685f;text-underline-offset:4px}
+h1{font-size:clamp(32px,5vw,49px);letter-spacing:-.05em;line-height:1.08;margin:8px 0 20px}
+small,.label{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#43635d}
+main{padding-block:36px}
+button,input{font:inherit;color:inherit;padding:10px 14px;border-radius:8px;border:1px solid #bacbc5;background:white}
+button{cursor:pointer;font-size:14px;font-weight:600}
+button:hover{border-color:#00776a;background:#edf9f6}
+button:disabled{opacity:.65;cursor:progress}
+form{background:#fff;padding:7px;border:1px solid #b9c9c3;border-radius:12px;box-shadow:0 4px 12px #12352b08}
+input{min-width:0;flex:1;border:none;font-size:17px}
+form button,form button:hover{background:#075e55;color:white;padding-inline:22px}
+nav{margin:14px 0 24px;gap:8px;flex-wrap:wrap}
+nav button{border-radius:50px;padding:6px 13px;font-size:13px;background:transparent}
+nav button[aria-pressed=true]{color:#075e55;background:#d9efe6;border-color:#92caba}
+section,aside,details{border:1px solid #dce4e0;border-radius:14px;background:white;padding:22px;min-width:0}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}
+section{background:#12383b;color:#f7fbfa;border:none;padding:26px}
+section .label{color:#95e4c6}
+#answer{font-size:22px;line-height:1.45;letter-spacing:-.015em;margin:14px 0;overflow-wrap:anywhere}
+#note{color:#ffe29c;font-size:14px}
+#state{font:13px ui-monospace,monospace;color:#bad6d0}
+.row{justify-content:space-between}
+#score{font-size:28px;font-weight:650;letter-spacing:-1px}
+.track{position:relative;margin:12px 0 14px;height:10px;background:#e1eae6;border-radius:6px}
+#bar{height:100%;background:#168577;border-radius:6px}
+#cut{position:absolute;top:-5px;height:20px;border-left:2px solid #142c30}
+aside p,footer,details p{font-size:14px;color:#49615f;margin:0}
+h2{margin:28px 0 10px;font-size:19px;letter-spacing:-.025em}
+details{padding:14px 18px;border-radius:9px;margin:7px 0}
+summary{cursor:pointer;font-weight:550;overflow-wrap:anywhere}
+details p{padding:10px 0 4px}
+summary span{float:right;font-size:13px;font-weight:500;color:#49615f}
+b{display:inline-block;font-size:12px;color:#056255;background:#def4ea;border-radius:5px;padding:2px 7px;margin-left:7px}
+footer{margin-top:24px}
+[hidden]{display:none!important}
+@media(max-width:720px){
+.grid{grid-template-columns:1fr}
+summary span{display:block;float:none}
+header{font-size:14px}
+main{padding-block:22px}
+form{gap:4px}form button,input{padding:10px}
+#answer{font-size:19px}
+}
+</style>
+<header>
+<strong><svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#086459"/><path d="M7 9h16M7 15h12M7 21h8" stroke="#bdffe5" stroke-width="3"/></svg>Enterprise RAG Copilot</strong>
+<a href="/docs">API docs ↗</a>
+</header>
+<main>
+<small id="context">Synthetic company policies</small>
+<h1>Ask a policy question</h1>
+<form>
+<input id="question" aria-label="Policy question" required maxlength="500" minlength="2" value="How long are audit logs retained?">
+<button id="submit">Search →</button>
+</form>
+<nav aria-label="Example questions">
+<button data-q="How long are audit logs retained?">Audit log retention</button>
+<button data-q="How long are payroll logs retained?">Weak evidence</button>
+<button data-q="Who can delete audit logs?">Known failure</button>
+</nav>
+<div role="status" id="status"></div>
+<div id="results" hidden>
+<div class="grid">
+<section>
+<div class="label" id="label"></div>
+<p id="answer"></p>
+<p id="note" hidden>The policy gives a retention period but never says who can delete logs. A valid citation can still miss the question.</p>
+<div id="state"></div>
+</section>
+<aside>
+<div class="row"><div class="label">Best query coverage</div><div id="score"></div></div>
+<div class="track"><div id="bar"></div><div id="cut"></div></div>
+<p id="why"></p>
+</aside>
+</div>
+<h2 id="sources"></h2>
+<div id="list"></div>
+</div>
+<footer>Use fictional questions only. In LLM mode, queries and passages may be sent to the configured provider.</footer>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const examples = [...document.querySelectorAll('[data-q]')];
+const decisions = {
+  extractive:'Extractive answer', extractive_fallback:'Extractive fallback',
+  model_answer:'Model answer', model_refusal:'Model declined',
+  low_coverage:'Insufficient coverage', no_match:'No matching passages'
+};
+function render(data, question) {
+  const hits = data.retrieved;
+  const best = Math.max(0, ...hits.map(hit => hit.coverage));
+  el('label').textContent = decisions[data.decision];
+  el('answer').textContent = data.answer;
+  el('note').hidden = data.refused || question !== examples[2].dataset.q;
+  el('state').textContent = data.citations.length + ' cited · ' + hits.length + ' retrieved';
+  el('score').textContent = (100 * best).toFixed(1) + '%';
+  el('bar').style.width = best * 100 + '%';
+  el('cut').style.left = data.threshold * 100 + '%';
+  el('why').textContent = 'The cutoff is ' + (100 * data.threshold).toFixed(1) +
+    '%. Coverage measures weighted word overlap with a passage. It cannot tell whether the passage answers the question.';
+  el('sources').textContent = hits.length ? 'Ranked passages' : 'No passages retrieved';
+  el('list').replaceChildren();
+  const cited = new Set(data.citations.map(c => c.chunk_id));
+  hits.forEach((hit, i) => {
+    const item = document.createElement('details');
+    const title = document.createElement('summary');
+    const metric = document.createElement('span');
+    metric.textContent = 'BM25 ' + hit.score.toFixed(2) + ' · ' + (100 * hit.coverage).toFixed(1) + '% coverage';
+    title.append(metric, (i + 1) + '. ' + hit.title + ' / ' + hit.heading);
+    if (cited.has(hit.chunk_id)) {
+      const badge = document.createElement('b');
+      badge.textContent = 'Cited';
+      title.append(badge);
+    }
+    const body = document.createElement('p');
+    body.textContent = '[' + hit.chunk_id + '] ' + hit.snippet;
+    item.open = i === 0;
+    item.append(title, body);
+    el('list').append(item);
+  });
+}
+async function search() {
+  const question = el('question').value.trim();
+  if (el('submit').disabled) return;
+  el('results').hidden = true;
+  examples.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.q === question)));
+  if (question.length < 2) {
+    el('status').textContent = 'Enter at least two characters.';
+    return;
+  }
+  el('status').textContent = 'Searching…';
+  const controls = [el('submit'), el('question'), ...examples];
+  controls.forEach(b => b.disabled = true);
+  try {
+    const response = await fetch('/query', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({question})
+    });
+    if (!response.ok) throw Error();
+    render(await response.json(), question);
+    el('status').textContent = '';
+    el('results').hidden = false;
+  } catch {
+    el('status').textContent = 'Search failed. Check the service and try again.';
+  } finally {
+    controls.forEach(b => b.disabled = false);
+  }
+}
+document.querySelector('form').onsubmit = e => {e.preventDefault(); search();};
+examples.forEach(b => b.onclick = () => {el('question').value = b.dataset.q; search();});
+fetch('/health').then(r => r.json()).then(info => {
+  el('context').textContent = info.documents + ' synthetic policies · ' + info.mode + ' mode';
+  if (info.mode === 'extractive' && el('question').value.trim() === examples[0].dataset.q) search();
+}).catch(() => {el('status').textContent = 'Could not load service status. Try a search.';});
+</script>
+</html>

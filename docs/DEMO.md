@@ -18,7 +18,7 @@ $ curl -s http://localhost:8000/health | python3 -m json.tool
     "mode": "extractive",
     "documents": 10,
     "chunks": 70,
-    "version": "0.1.0"
+    "version": "0.2.0"
 }
 ```
 
@@ -60,7 +60,7 @@ $ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8000/query \
 Run the golden evaluation set and fail the process below the threshold:
 
 ```bash
-$ python3 scripts/run_eval.py --fail-under 0.85
+$ python3 scripts/run_eval.py --fail-under 1.0
 | Metric | Value |
 | --- | --- |
 | Cases | 15 |
@@ -76,11 +76,11 @@ $ python3 scripts/run_eval.py --fail-under 0.85
 Pass rate 100.0% (15/15), p95 0.47 ms
 ```
 
-The transcript is short enough to record as a GIF later. The full API is also browsable at `http://localhost:8000/docs`.
+For an interactive comparison, open [the browser demo](http://localhost:8000/demo). The full API is also browsable at `http://localhost:8000/docs`.
 
 ## Recording the GIF
 
-The checked-in `docs/demo.gif` was recorded from this walkthrough with asciinema and rendered with agg:
+The archived `docs/demo.gif` predates v0.2.0. A new recording can be made with asciinema and rendered with agg:
 
 ```bash
 asciinema rec --headless --window-size 112x15 \

@@ -1,0 +1,12 @@
+*
+!app/
+!app/**
+!requirements.txt
+!data/
+!data/**
+!evals/
+!evals/**
+!scripts/
+!scripts/**
+**/__pycache__/
+**/*.pyc

@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
 
 from app import __version__
 from app.config import EVAL_RESULTS_DIR
@@ -44,8 +45,14 @@ def root() -> dict[str, str]:
         "service": "enterprise-rag-copilot",
         "version": __version__,
         "docs": "/docs",
+        "demo": "/demo",
         "health": "/health",
     }
+
+
+@app.get("/demo", include_in_schema=False)
+def demo() -> FileResponse:
+    return FileResponse(Path(__file__).with_name("demo.html"))
 
 
 @app.get("/health", response_model=HealthResponse)

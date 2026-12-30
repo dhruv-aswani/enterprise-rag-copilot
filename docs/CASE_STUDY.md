@@ -24,7 +24,7 @@ The pipeline has five stages:
 2. **Retrieve.** A dependency-free BM25 index ranks chunks. A second signal, IDF-weighted query coverage, measures how much of the question the chunk actually contains.
 3. **Gate.** If the best coverage is below 0.45, the service refuses. The model is never called.
 4. **Answer.** The default path selects one or two extractive sentences and appends chunk ids. The optional LLM path receives only the retrieved chunks.
-5. **Validate.** LLM citations must match retrieved chunk ids. The service drops unknown IDs and falls back to extraction when parsing fails or no valid citation remains.
+5. **Validate.** LLM citations must match retrieved chunk ids. The service falls back to extraction if parsing fails, a citation ID is unknown or no source is cited.
 
 The API returns both `citations` (used in the answer) and `retrieved` (ranked candidates). That distinction matters when debugging: a wrong answer with the right chunk retrieved is a generation problem, while a wrong answer with the wrong chunk retrieved is a retrieval problem.
 
@@ -39,7 +39,7 @@ A case passes only when four conditions hold:
 
 Both original refusal cases have little vocabulary overlap with the policies. The [follow-up study](REFUSAL_STUDY.md) tests six harder questions. A system that always answers gets 13/15 and fails the refusal metric. A system that always refuses gets 2/15.
 
-The eval runs in CI with `--fail-under 0.85`. Results are written to `evals/results/latest.json` and `latest.md`, so every run leaves an inspectable artifact.
+The eval runs in CI with `--fail-under 1.0`. Results are written to `evals/results/latest.json` and `latest.md`, so every run leaves an inspectable artifact.
 
 ## What broke, and what changed
 
